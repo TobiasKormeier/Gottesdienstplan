@@ -28,7 +28,8 @@ dialog{width:760px;max-width:95vw;max-height:88vh;border:0;border-radius:10px}na
 .day{margin:0!important;grid-template-columns:7.2em 1fr!important}.e{grid-template-columns:2.2em 3.1em 1.6em 1fr!important}.e+.e{border-top:0}
 .x.clr{top:25px}.badge img{display:inline-block}.pop{position:absolute;z-index:9;background:#fff;border:1px solid #ccd;border-radius:8px;box-shadow:0 6px 18px #0003;padding:8px;width:390px}.pop button,.sw{width:24px;height:24px;padding:0;margin:1px}
 .st{border-collapse:collapse}.st td,.st th{padding:2px 3px;text-align:left}.st input[type=number]{width:52px}.st input[type=color],.sw{width:30px}
-@media print{.pop{display:none}}</style><style id="dyn"></style></head><body>
+@media print{.pop{display:none}}.when{position:relative}.when:hover>.x{display:block}.when>.x.clr{top:auto;bottom:1px}
+</style><style id="dyn"></style></head><body>
 <div id="bar">
 <span class="grp"><button id="lbtn">📂 Laden</button><details><summary>💾 Speichern als ▾</summary><div class="drop"><button id="pdf">PDF</button><button id="word">Word</button><button id="bsave">Sicherungsdatei</button></div></details></span>
 <span class="grp"><button id="undo" title="Rückgängig">↶</button><button id="redo" title="Wiederholen">↷</button></span>
@@ -5783,17 +5784,17 @@ var __async = (__this, __arguments, generator) => {
     function utf8CheckExtraBytes(self2, buf, p) {
       if ((buf[0] & 192) !== 128) {
         self2.lastNeed = 0;
-        return " ";
+        return "�";
       }
       if (self2.lastNeed > 1 && buf.length > 1) {
         if ((buf[1] & 192) !== 128) {
           self2.lastNeed = 1;
-          return " ";
+          return "�";
         }
         if (self2.lastNeed > 2 && buf.length > 2) {
           if ((buf[2] & 192) !== 128) {
             self2.lastNeed = 2;
-            return " ";
+            return "�";
           }
         }
       }
@@ -5819,7 +5820,7 @@ var __async = (__this, __arguments, generator) => {
     }
     function utf8End(buf) {
       var r = buf && buf.length ? this.write(buf) : "";
-      if (this.lastNeed) return r + " ";
+      if (this.lastNeed) return r + "�";
       return r;
     }
     function utf16Text(buf, i) {
@@ -21964,7 +21965,7 @@ css+=k=='icons'?`#pages .ic{align-items:${J}}`:k=='gem'?`#pages .badge{text-alig
 $('dyn').textContent=css}
 let pageFirst=new Set(),pop=null;const closePop=()=>{pop?.remove();pop=null};
 const allColors=()=>{const a=[];for(const l of[96,90,82,72,60,48,36])for(let i=0;i<16;i++){const s=.75,m=l/100,q=s*Math.min(m,1-m),f=n=>{const k=(n+i*.75)%12;return Math.round(255*(m-q*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};a.push('#'+f(0)+f(8)+f(4))}for(let i=0;i<16;i++)a.push('#'+Math.round(i*17).toString(16).padStart(2,'0').repeat(3));return a};
-function colorPop(e,btn){closePop();const set=(c,custom)=>{snap();if(c)e.col=c;else delete e.col;if(custom)store(KEY+'r',[c,...load(KEY+'r',[]).filter(x=>x!=c)].slice(0,12));save();closePop();draw()};
+function colorPop(e,btn){closePop();const set=(c,custom)=>{snap();e.col=c||undefined;if(custom)store(KEY+'r',[c,...load(KEY+'r',[]).filter(x=>x!=c)].slice(0,12));save();closePop();draw()};
 const sw=c=>el('button',{style:'background:'+c,title:c,onclick:()=>set(c)}),rec=load(KEY+'r',[]).filter(c=>!C.pre.includes(c)).slice(0,5),more=el('div',{hidden:true},el('div',{},'Zuletzt: ',...rec.map(sw)),el('div',{},...allColors().map(c=>el('button',{style:'background:'+c,onclick:()=>set(c,true)}))),el('label',{},'Eigene: ',el('input',{type:'color',onchange:ev=>set(ev.target.value,true)})));
 pop=el('div',{className:'pop',onclick:ev=>ev.stopPropagation()},...C.pre.map(sw),el('button',{textContent:'🎨',title:'Farbpalette',onclick:()=>more.hidden=!more.hidden}),el('button',{textContent:'↺',title:'Automatische Farbe',onclick:()=>set('')}),more);
 const b=btn.getBoundingClientRect();pop.style.left=Math.max(4,b.right+scrollX-408)+'px';pop.style.top=b.bottom+scrollY+2+'px';document.body.append(pop)}
@@ -22005,9 +22006,9 @@ function newPage(){const p=el('div',{className:'page'}),m=C.m;p.style.padding=`$
 function draw(){$('rbtn').classList.toggle('on',!!$('from').value);const y=scrollY,P=$('pages');P.innerHTML='';P.style.width=C.cols?`calc(${C.cols} * (148mm + 14px))`:'auto';const list=visible();closePop();styles();pageFirst=new Set();
 if(!list.length)P.innerHTML='<p class="empty">Klicke oben auf „Laden“.</p>';
 else{let p=newPage(),block,entries,last='',n=0,i=0,count=0,dayCol;
-const start=e=>{block=el('div',{className:'day'});block.style.background=dayCol;entries=el('div');block.append(el('div',{className:'when'},field('d',e,'date'),field('n',e,'day')),entries);p.append(block)};
-for(const e of list){const first=e.iso!=last;const col=rowColor(e,first?n:n-1,i++);if(first){n++;last=e.iso;dayCol=col;start(e)}const r=row(e);r.style.background=col;entries.append(r);
-if(block.offsetTop+block.offsetHeight>p.clientHeight-C.m.Unten*96/25.4&&count){r.remove();if(!entries.children.length)block.remove();p=newPage();count=0;dayCol=col;pageFirst.add(e);start(e);entries.append(r)}count++}}
+const start=e=>{block=el('div',{className:'day'});block.style.background=dayCol;const when=el('div',{className:'when'},field('d',e,'date'),field('n',e,'day'),el('button',{className:'x clr',textContent:'🎨',title:'Farbe der Datumszelle',onclick:ev=>{ev.stopPropagation();colorPop({get col(){return S.dayCol?.[e.iso]},set col(v){(S.dayCol||={})[e.iso]=v}},ev.currentTarget)}}));entries=el('div');block.append(when,entries);p.append(block)};
+for(const e of list){const first=e.iso!=last;const auto=rowColor({...e,col:''},first?n:n-1,i),col=rowColor(e,first?n:n-1,i++);if(first){n++;last=e.iso;dayCol=S.dayCol?.[e.iso]||auto;start(e)}const r=row(e);r.style.background=col;entries.append(r);
+if(block.offsetTop+block.offsetHeight>p.clientHeight-C.m.Unten*96/25.4&&count){r.remove();if(!entries.children.length)block.remove();p=newPage();count=0;pageFirst.add(e);start(e);entries.append(r)}count++}}
 scrollTo(0,y)}
 function drawIcons(){$('icons').innerHTML='';icons.forEach(s=>$('icons').append(el('img',{src:s.src,title:s.name+': in den markierten Eintrag einfügen',onclick:()=>{if(!S.list.includes(sel))return alert('Bitte zuerst einen Eintrag anklicken.');snap();sel.off=(sel.off||[]).filter(i=>i!==s.id);if(!symbols(sel).includes(s))sel.ic.push(s.id);save();draw()}})))}
 const changed=()=>{saveC();drawIcons();draw()};
@@ -22094,7 +22095,7 @@ const cell=(i,fill,ch,extra={})=>new D.TableCell({width:{size:W[i],type:'dxa'},s
 const img=(src,w,h)=>new D.ImageRun({type:'png',data:Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0)),transformation:{width:w,height:h}});
 const ratio=new Map();for(const g of C.gem){const im=new Image();im.src=gemImg(g);await im.decode();ratio.set(g,im.naturalHeight/im.naturalWidth||1)}
 let last='',n=0,i=0,dayFill;const rows=[new D.TableRow({tableHeader:true,children:[new D.TableCell({columnSpan:5,shading:{fill:'FFC000'},children:[runs(S,'title',S.title,'head')]})]})];
-for(const e of list){const first=e.iso!=last;if(first){n++;last=e.iso}const fill=hex(rowColor(e,n-1,i++)),g=gemOf(e),z=C.size*4/3,pics=symbols(e).map(s=>par([img(s.src,z*1.35*s.w/s.h,z*1.35)],'icons'));if(first)dayFill=fill;
+for(const e of list){const first=e.iso!=last;if(first){n++;last=e.iso}const auto=rowColor({...e,col:''},n-1,i),fill=hex(rowColor(e,n-1,i++)),g=gemOf(e),z=C.size*4/3,pics=symbols(e).map(s=>par([img(s.src,z*1.35*s.w/s.h,z*1.35)],'icons'));if(first)dayFill=hex(S.dayCol?.[e.iso]||auto);
 const top=rows.length==1||pageFirst.has(e)?none:bd(C.ln[first?'day':'in']),B={borders:{top}};
 rows.push(new D.TableRow({cantSplit:true,children:[...(first?[cell(0,dayFill,[runs(e,'date',e.date),runs(e,'day',e.day)],{...B,rowSpan:list.filter(q=>q.iso==e.iso).length})]:[]),
 cell(1,fill,[par(g?[img(gemImg(g),z*2.1,z*2.1*ratio.get(g))]:[],'gem')],B),cell(2,fill,[runs(e,'time',e.time),runs(e,'pk',pastors(e))],B),cell(3,fill,pics.length?pics:[par([])],B),
