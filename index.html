@@ -25,12 +25,15 @@ dialog{width:760px;max-width:95vw;max-height:88vh;border:0;border-radius:10px}na
 .x{position:absolute;right:1px;top:1px;display:none;padding:0 4px}.e:hover .x,.e.sel .x{display:block}.empty{padding:40px}
 @page{size:A5 portrait;margin:0}
 @media print{dialog,#bar,.x,.empty{display:none!important}body{background:#fff}#pages{display:block;width:auto!important;margin:0}.page{break-after:page}.e.sel{outline:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body>
+.day{margin:0!important;grid-template-columns:7.2em 1fr!important}.e{grid-template-columns:2.2em 3.1em 1.6em 1fr!important}.e+.e{border-top:0}
+.x.clr{top:25px}.badge img{display:inline-block}.pop{position:absolute;z-index:9;background:#fff;border:1px solid #ccd;border-radius:8px;box-shadow:0 6px 18px #0003;padding:8px;width:390px}.pop button,.sw{width:24px;height:24px;padding:0;margin:1px}
+.st{border-collapse:collapse}.st td,.st th{padding:2px 3px;text-align:left}.st input[type=number]{width:52px}.st input[type=color],.sw{width:30px}
+@media print{.pop{display:none}}</style><style id="dyn"></style></head><body>
 <div id="bar">
 <span class="grp"><button id="lbtn">📂 Laden</button><details><summary>💾 Speichern als ▾</summary><div class="drop"><button id="pdf">PDF</button><button id="word">Word</button><button id="bsave">Sicherungsdatei</button></div></details></span>
 <span class="grp"><button id="undo" title="Rückgängig">↶</button><button id="redo" title="Wiederholen">↷</button></span>
 <span class="grp"><select id="fsize" title="Schriftgröße"><option value="">Größe</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>22</option></select>
-<button data-cmd="bold" title="Fett"><b>F</b></button><button data-cmd="italic" title="Kursiv"><i>K</i></button><button data-cmd="underline" title="Unterstrichen"><u>U</u></button>
+<button data-al="left" title="Linksbündig">⇤</button><button data-al="center" title="Zentriert">↔</button><button data-al="right" title="Rechtsbündig">⇥</button><button data-cmd="bold" title="Fett"><b>F</b></button><button data-cmd="italic" title="Kursiv"><i>K</i></button><button data-cmd="underline" title="Unterstrichen"><u>U</u></button>
 A<input type="color" id="fcol" value="#c00000" title="Schriftfarbe">🖍<input type="color" id="fbg" value="#ffff00" title="Farbig hinterlegen"><button id="nobg" title="Hinterlegung entfernen">⌫</button></span>
 <span class="grp"><details id="range"><summary id="rbtn">📅 Zeitraum</summary><div class="drop" id="cal"></div></details><input type="hidden" id="from"><input type="hidden" id="to"><button id="add">+ Eintrag</button></span>
 <details><summary>Icons ▾</summary><div class="drop"><div id="icons"></div><label class="btn">Icons importieren<input id="imp" type="file" accept="image/*" multiple hidden></label></div></details>
@@ -5780,17 +5783,17 @@ var __async = (__this, __arguments, generator) => {
     function utf8CheckExtraBytes(self2, buf, p) {
       if ((buf[0] & 192) !== 128) {
         self2.lastNeed = 0;
-        return "�";
+        return " ";
       }
       if (self2.lastNeed > 1 && buf.length > 1) {
         if ((buf[1] & 192) !== 128) {
           self2.lastNeed = 1;
-          return "�";
+          return " ";
         }
         if (self2.lastNeed > 2 && buf.length > 2) {
           if ((buf[2] & 192) !== 128) {
             self2.lastNeed = 2;
-            return "�";
+            return " ";
           }
         }
       }
@@ -5816,7 +5819,7 @@ var __async = (__this, __arguments, generator) => {
     }
     function utf8End(buf) {
       var r = buf && buf.length ? this.write(buf) : "";
-      if (this.lastNeed) return r + "�";
+      if (this.lastNeed) return r + " ";
       return r;
     }
     function utf16Text(buf, i) {
@@ -21895,7 +21898,7 @@ var __async = (__this, __arguments, generator) => {
 <script>
 const $=id=>document.getElementById(id),KEY='gdplan';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Speicher voll oder gesperrt: Änderung wird nicht gemerkt.')}window.dirty?.();};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Speicher voll oder gesperrt: Änderung wird nicht gemerkt.')}};
 let S=load(KEY,{title:'Unsere Gottesdienste',list:[]}),icons=load(KEY+'i',[]),sel=null,hist=[],fut=[];
 const COL=['#1b5e20','#7cb342','#00897b','#0277bd','#1a237e','#6a1b9a','#ad1457','#c62828','#ef6c00','#f9a825','#6d4c41','#546e7a','#000000'];
 function draws(fn){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');fn(x);return c.toDataURL('image/png')}
@@ -21905,7 +21908,7 @@ const kids=()=>draws(x=>{const f=(a,y,k)=>{x.beginPath();x.arc(a,y,11*k,0,7);x.f
 let C=load(KEY+'c',null);
 if(!C){C={m:{Oben:8,Unten:8,Links:8,Rechts:8},size:11.5,gem:[['Rittersgrün','Ri',0],['Breitenbrunn','Br',7],['Schwarzenberg-Neuwelt','SN',8,'Neuwelt'],['Schwarzenberg (St. Georgen)','Sc',5,'St.-Georgen'],['Johanngeorgenstadt','Jo',3],['Crandorf','Cr',6],['Bermsgrün','Be',9],['Grünstädtel','Gr',1],['Pöhla','Pö',2],['Raschau','Ra',4],['Markersbach','Ma',10],['Antonsthal','An',11],['Erlabrunn','Er',12]].map(([name,t,c,w])=>({name,t,c:COL[c],words:w||name,img:''}))};
 icons.push({id:1,name:'Abendmahl',words:'Abendmahl, Sakrament',src:chalice(),w:96,h:96},{id:2,name:'Kinder/Familie',words:'Kindergottesdienst, Familien, Kinder',src:kids(),w:96,h:96})}
-const saveC=()=>{store(KEY+'c',C);store(KEY+'i',icons)};
+const saveC=()=>{store(KEY+'c',C);store(KEY+'i',icons);window.dirty?.()};
 const words=w=>(w||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
 function gemOf(e){if(e.gem!=null)return C.gem.find(g=>g.name==e.gem);let best,len=0;const p=e.place.toLowerCase();for(const g of C.gem)for(const w of words(g.words))if(p.includes(w)&&w.length>len){best=g;len=w.length}return best}
 const gemImg=g=>g.img||badge(g.t,g.c);
@@ -21943,7 +21946,27 @@ if(T==last)return'Letzter Sonntag nach Epiphanias';
 return Math.round((E-49*D-T)/(7*D))+1+'. Sonntag vor der Passionszeit'}
 const dateText=iso=>iso?new Date(iso+'T12:00').toLocaleDateString('de-DE',{day:'2-digit',month:'long'}):'Datum';
 const sortKey=e=>e.iso+e.time.padStart(5,'0')+e.place;
-function fix(){C.gap??=0.7;C.pastors??=[];C.cols??=0}
+const FONTS=['Tahoma','Calibri','Arial','Verdana','Segoe UI','Trebuchet MS','Georgia','Cambria','Times New Roman'];
+const FIELDS={head:['Überschrift','.head'],date:['Datum','.d'],day:['Tagesbezeichnung','.n'],gem:['Gemeindezeichen','.badge'],time:['Uhrzeit','.t'],pk:['Pfarrerkürzel','.pk'],icons:['Icons','.ic'],place:['Ort (Kirche)','.o'],title:['Gottesdienstbezeichnung','.ti'],extra:['Zusatz','.z']};
+const PIC=k=>k=='gem'||k=='icons';
+function fix(){C.gap??=0.7;C.pastors??=[];C.cols??=0;C.font??='Tahoma';
+C.ln??={in:{s:'solid',w:1,c:'#ffffff'},day:{s:'solid',w:2,c:'#ffffff'}};
+if(!C.st){const z=C.size||11.5,f=(o={})=>({a:'left',f:'',s:z,c:'#1c1c1c',b:false,i:false,u:false,bg:'',...o}),sm=Math.round(z*1.7)/2;
+C.st={head:f({a:'center',s:Math.round(z*2.6)/2,b:true}),date:f({c:'#0070c0',b:true}),day:f({s:sm}),gem:{a:'left'},time:f({a:'center',b:true}),pk:f({a:'center',s:sm}),icons:{a:'center'},place:f({b:true}),title:f(),extra:f()}}
+C.pre??=['#fff3d1','#e4e4e4','#ffc000','#f4f4f4'];C.mode??='day';C.cyc??={day:['#fff3d1','#e4e4e4'],entry:['#fff3d1','#e4e4e4']};C.rowg??={}}
+const gemColor=g=>g?C.rowg[g.name]??['#fff3d1','#e4e4e4','#f4f4f4'][C.gem.indexOf(g)%3]:'#f4f4f4';
+const rowColor=(e,d,i)=>e.col||(C.mode=='gem'?gemColor(gemOf(e)):C.cyc[C.mode][(C.mode=='day'?d:i)%C.cyc[C.mode].length]||'#ffffff');
+const line_=l=>l.s=='none'?'0':`${l.w}px ${l.s} ${l.c}`;
+function styles(){let css=`.page{font-family:"${C.font}",Tahoma,sans-serif}.day+.day{border-top:${line_(C.ln.day)}}.e+.e{border-top:${line_(C.ln.in)}}`;
+for(const[k,[,q]]of Object.entries(FIELDS)){const s=C.st[k],J={left:'flex-start',center:'center',right:'flex-end'}[s.a];
+css+=k=='icons'?`#pages .ic{align-items:${J}}`:k=='gem'?`#pages .badge{text-align:${s.a}}`:`#pages ${q}{text-align:${s.a};font-family:"${s.f||C.font}",sans-serif;font-size:${s.s}pt;color:${s.c};font-weight:${s.b?'bold':'normal'};font-style:${s.i?'italic':'normal'};text-decoration:${s.u?'underline':'none'}${s.bg?';background:'+s.bg:''}}`}
+$('dyn').textContent=css}
+let pageFirst=new Set(),pop=null;const closePop=()=>{pop?.remove();pop=null};
+const allColors=()=>{const a=[];for(const l of[96,90,82,72,60,48,36])for(let i=0;i<16;i++){const s=.75,m=l/100,q=s*Math.min(m,1-m),f=n=>{const k=(n+i*.75)%12;return Math.round(255*(m-q*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};a.push('#'+f(0)+f(8)+f(4))}for(let i=0;i<16;i++)a.push('#'+Math.round(i*17).toString(16).padStart(2,'0').repeat(3));return a};
+function colorPop(e,btn){closePop();const set=(c,custom)=>{snap();if(c)e.col=c;else delete e.col;if(custom)store(KEY+'r',[c,...load(KEY+'r',[]).filter(x=>x!=c)].slice(0,12));save();closePop();draw()};
+const sw=c=>el('button',{style:'background:'+c,title:c,onclick:()=>set(c)}),rec=load(KEY+'r',[]).filter(c=>!C.pre.includes(c)).slice(0,5),more=el('div',{hidden:true},el('div',{},'Zuletzt: ',...rec.map(sw)),el('div',{},...allColors().map(c=>el('button',{style:'background:'+c,onclick:()=>set(c,true)}))),el('label',{},'Eigene: ',el('input',{type:'color',onchange:ev=>set(ev.target.value,true)})));
+pop=el('div',{className:'pop',onclick:ev=>ev.stopPropagation()},...C.pre.map(sw),el('button',{textContent:'🎨',title:'Farbpalette',onclick:()=>more.hidden=!more.hidden}),el('button',{textContent:'↺',title:'Automatische Farbe',onclick:()=>set('')}),more);
+const b=btn.getBoundingClientRect();pop.style.left=Math.max(4,b.right+scrollX-408)+'px';pop.style.top=b.bottom+scrollY+2+'px';document.body.append(pop)}
 const DAYRE=/^\s*(\d{1,2})\.\s*(\d{1,2})\.(?:\s*(\d{4}|\d{2}))?\s*[=:;\-–]?\s*(\S.*)$/;
 function ownName(iso){const[y,m,d]=iso.split('-').map(Number);for(const l of(C.days||'').split('\n')){const x=l.match(DAYRE);if(x&&+x[1]==d&&+x[2]==m&&(!x[3]||+x[3]%100==y%100))return x[4].trim()}}
 const dayName=iso=>ownName(iso)||churchDay(iso);
@@ -21966,7 +21989,8 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.
 const visible=()=>S.list.filter(e=>(!$('from').value||e.iso>=$('from').value)&&(!$('to').value||e.iso<=$('to').value));
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>');
 function field(cls,obj,key,val=obj[key]){const d=el('div',{className:cls,contentEditable:'true'});d.innerHTML=obj.fmt?.[key]??esc(val);
-d.onfocus=snap;d.oninput=()=>{obj[key]=d.innerText.trim();(obj.fmt||={})[key]=d.innerHTML;if(key=='day')obj.own=true;save()};
+if(obj.al?.[key])d.style.setProperty('text-align',obj.al[key],'important');
+d.onfocus=()=>{snap();cur={obj,key,d}};d.oninput=()=>{obj[key]=d.innerText.trim();(obj.fmt||={})[key]=d.innerHTML;if(key=='day')obj.own=true;save()};
 d.onpaste=ev=>{ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain'))};return d}
 function row(e){const r=el('div',{className:'e'+(e===sel?' sel':'')}),ic=el('div',{className:'ic'}),gb=el('div',{className:'badge'});
 const g=gemOf(e);if(g)gb.append(el('img',{src:gemImg(g)}));
@@ -21975,14 +21999,14 @@ for(const s of symbols(e))ic.append(el('img',{src:s.src,title:s.name+' (Klicken 
 const tm=el('div',{},field('t',e,'time'),field('pk',e,'pk',pastors(e)));
 const c=el('div',{},field('o',e,'place'),field('ti',e,'title'));if(e.extra)c.append(field('z',e,'extra'));
 const x=el('button',{className:'x trash',textContent:'🗑',title:'Eintrag löschen',onclick:()=>{if(!confirm('Diesen Eintrag wirklich löschen?'))return;snap();S.list.splice(S.list.indexOf(e),1);save();draw()}});
-r.append(gb,tm,ic,c,x);r.onfocusin=r.onclick=()=>{document.querySelector('.sel')?.classList.remove('sel');sel=e;r.classList.add('sel')};return r}
+r.append(gb,tm,ic,c,x,el('button',{className:'x clr',textContent:'🎨',title:'Zeilenfarbe',onclick:ev=>{ev.stopPropagation();colorPop(e,ev.currentTarget)}}));r.onfocusin=r.onclick=()=>{document.querySelector('.sel')?.classList.remove('sel');sel=e;r.classList.add('sel')};return r}
 function newPage(){const p=el('div',{className:'page'}),m=C.m;p.style.padding=`${m.Oben}mm ${m.Rechts}mm ${m.Unten}mm ${m.Links}mm`;p.style.fontSize=C.size+'pt';p.style.setProperty('--gap',C.gap+'mm');p.append(field('head',S,'title'));$('pages').append(p);return p}
-function draw(){$('rbtn').classList.toggle('on',!!$('from').value);const y=scrollY,P=$('pages');P.innerHTML='';P.style.width=C.cols?`calc(${C.cols} * (148mm + 14px))`:'auto';const list=visible();
+function draw(){$('rbtn').classList.toggle('on',!!$('from').value);const y=scrollY,P=$('pages');P.innerHTML='';P.style.width=C.cols?`calc(${C.cols} * (148mm + 14px))`:'auto';const list=visible();closePop();styles();pageFirst=new Set();
 if(!list.length)P.innerHTML='<p class="empty">Klicke oben auf „Laden“.</p>';
-else{let p=newPage(),block,entries,last='',n=0,count=0;
-const start=e=>{block=el('div',{className:'day'+(n%2?'':' alt')});entries=el('div');block.append(el('div',{className:'when'},field('d',e,'date'),field('n',e,'day')),entries);p.append(block)};
-for(const e of list){const first=e.iso!=last;if(first){n++;last=e.iso;start(e)}const r=row(e);entries.append(r);
-if(block.offsetTop+block.offsetHeight>p.clientHeight-C.m.Unten*96/25.4&&count){r.remove();if(!entries.children.length)block.remove();p=newPage();count=0;start(e);entries.append(r)}count++}}
+else{let p=newPage(),block,entries,last='',n=0,i=0,count=0,dayCol;
+const start=e=>{block=el('div',{className:'day'});block.style.background=dayCol;entries=el('div');block.append(el('div',{className:'when'},field('d',e,'date'),field('n',e,'day')),entries);p.append(block)};
+for(const e of list){const first=e.iso!=last;const col=rowColor(e,first?n:n-1,i++);if(first){n++;last=e.iso;dayCol=col;start(e)}const r=row(e);r.style.background=col;entries.append(r);
+if(block.offsetTop+block.offsetHeight>p.clientHeight-C.m.Unten*96/25.4&&count){r.remove();if(!entries.children.length)block.remove();p=newPage();count=0;dayCol=col;pageFirst.add(e);start(e);entries.append(r)}count++}}
 scrollTo(0,y)}
 function drawIcons(){$('icons').innerHTML='';icons.forEach(s=>$('icons').append(el('img',{src:s.src,title:s.name+': in den markierten Eintrag einfügen',onclick:()=>{if(!S.list.includes(sel))return alert('Bitte zuerst einen Eintrag anklicken.');snap();sel.off=(sel.off||[]).filter(i=>i!==s.id);if(!symbols(sel).includes(s))sel.ic.push(s.id);save();draw()}})))}
 const changed=()=>{saveC();drawIcons();draw()};
@@ -21994,21 +22018,31 @@ const add=(t,fn)=>el('button',{textContent:t,onclick:()=>{fn();apply()}});
 const trash=(list,o)=>el('button',{className:'trash',textContent:'🗑',title:'Löschen',onclick:()=>{if(!confirm(`„${o.name}“ wirklich löschen?`))return;list.splice(list.indexOf(o),1);apply()}});
 const line=(cls,...k)=>el('div',{className:'r '+cls},...k),heads=(cls,...t)=>line(cls+' th',...t.map(x=>el('span',{},x)));
 const TABS={'Seitenränder und Spaltenabstand':b=>{b.append(...Object.keys(C.m).map(k=>line('',el('label',{},k+' (mm) ',inp(C.m,k,k,'number')))),line('',el('label',{},'Spaltenabstand (mm) ',inp(C,'gap','Abstand','number'))))},
-'Standard-Schriftgröße':b=>b.append(line('',el('label',{},'Schriftgröße (pt) ',inp(C,'size','Schriftgröße','number')))),
 'Pfarrer':b=>{b.append(heads('pg','Name','Schlagwörter (mit Komma)','Kürzel',''),...C.pastors.map(p=>line('pg',inp(p,'name','Name'),inp(p,'words','Schlagwörter'),inp(p,'t','Kürzel'),trash(C.pastors,p))),add('+ Pfarrer hinzufügen',()=>C.pastors.push({name:'',words:'',t:''})))},
 'Kirchgemeinden':b=>{b.append(heads('gg','Zeichen','Name','Kürzel','Erkennungswort','Farbe / Bild',''));
 for(const g of C.gem)b.append(line('gg',el('img',{src:gemImg(g)}),inp(g,'name','Name'),inp(g,'t','Kürzel'),inp(g,'words','Erkennungswort'),el('div',{},el('button',{textContent:'🎨',style:'border-left:14px solid '+g.c,onclick:ev=>palette(g,ev.target.closest('.r'))}),upload('Bild',p=>g.img=p.src)),trash(C.gem,g)));
 const free=[...new Set(S.list.filter(e=>!gemOf(e)).map(e=>e.place))];b.append(add('+ Gemeinde hinzufügen',()=>C.gem.push({name:'Neu',t:'Ne',c:COL[9],words:'',img:''})),el('p',{},free.length?'Noch ohne Gemeinde: '+free.join(', '):''))},
 'Schlagwörter der Icons':b=>{b.append(heads('ig','Icon','Name','Schlagwörter (mit Komma)','',''),...icons.map(s=>line('ig',el('img',{src:s.src}),inp(s,'name','Name'),inp(s,'words','Schlagwörter'),upload('Bild ändern',p=>Object.assign(s,p)),trash(icons,s))),upload('+ Neues Icon',p=>icons.push({id:Date.now(),name:'Neues Icon',words:'',...p})))},
 'Bezeichnungen der Sonntage':b=>b.append(el('p',{},'Je Zeile Datum und Name, z. B. „29.11.2026   1. Advent“. Alle Sonntage des Jahres: ',el('a',{href:'https://www.eike-fleer.de/liturgischer-kalender/2027.htm',target:'_blank',textContent:'Link zu einem Liturgischen Kalender des aktuellen Jahres'})),el('textarea',{id:'days',value:C.days||'',oninput:ev=>{C.days=ev.target.value;saveC();redays();draw()}}))};
-TABS['Online-Speicher']=b=>{const u=el('input',{value:cloud.url||'',placeholder:'https://script.google.com/macros/s/…/exec',style:'width:100%'}),k=el('input',{type:'password',value:cloud.key||''});
-b.append(el('p',{},'Web-App-Adresse'),u,el('p',{},'Passwort (wie im Skript) '),k,el('p',{},el('button',{textContent:'Verbinden',onclick:async()=>{cloud={url:u.value.trim(),key:k.value,base:0,dirty:true};keep();await pull(true)}})))};
-let tab='Seitenränder und Spaltenabstand';
+const ctl=(o,k,type,extra={})=>el('input',{type,...extra,[type=='checkbox'?'checked':'value']:o[k]||(type=='color'?'#ffffff':''),onchange:ev=>{o[k]=type=='checkbox'?ev.target.checked:type=='number'?+ev.target.value:ev.target.value;apply()}});
+const sel_=(o,k,opts)=>{const s=el('select',{onchange:ev=>{o[k]=ev.target.value;apply()}},...Object.entries(opts).map(([v,t])=>new Option(t,v)));s.value=o[k];return s};
+const fontOpts=Object.fromEntries(FONTS.map(f=>[f,f]));
+const colors=(list,label)=>line('',el('b',{},label+' '),...list.map((c,i)=>el('span',{},ctl(list,i,'color'),el('button',{textContent:'✕',title:'Entfernen',onclick:()=>{if(list.length>1){list.splice(i,1);apply()}}}))),add('+',()=>list.push('#ffffff')));
+TABS['Trennlinien']=b=>{for(const[k,t]of[['in','Zwischen Einträgen desselben Tages'],['day','Zwischen verschiedenen Tagen']]){const l=C.ln[k];b.append(el('h4',{},t),line('',sel_(l,'s',{none:'Keine Linie',solid:'Durchgezogen',dashed:'Gestrichelt',dotted:'Gepunktet',double:'Doppelt (ab 3 px)'}),'Dicke (px)',ctl(l,'w','number',{min:.5,step:.5}),'Farbe',ctl(l,'c','color')))}};
+TABS['Schrift & Ausrichtung']=b=>{const tr=(tag,...c)=>el('tr',{},...c.map(x=>el(tag,{},x)));
+b.append(line('','Standard-Schriftart ',sel_(C,'font',fontOpts)),el('table',{className:'st'},tr('th','Feld','Ausrichtung','Größe','Schriftart','Farbe','F','K','U','Hinterlegt'),...Object.entries(FIELDS).map(([k,[name]])=>{const s=C.st[k],a=sel_(s,'a',{left:'links',center:'mittig',right:'rechts'});if(PIC(k))return tr('td',name,a);
+return tr('td',name,a,ctl(s,'s','number',{min:5,step:.5}),sel_(s,'f',{'':'Standard',...fontOpts}),ctl(s,'c','color'),ctl(s,'b','checkbox'),ctl(s,'i','checkbox'),ctl(s,'u','checkbox'),el('span',{},ctl(s,'bg','color'),el('button',{textContent:'⌫',title:'Keine Hinterlegung',onclick:()=>{s.bg='';apply()}})))})))};
+TABS['Zeilenfarben']=b=>{b.append(colors(C.pre,'Presets im 🎨-Menü:'),line('','Farbwechsel: ',sel_(C,'mode',{day:'Pro Tag eine Farbe',entry:'Jeder Eintrag wechselt',gem:'Pro Gemeinde eine Farbe'})));
+if(C.mode!='gem')b.append(colors(C.cyc[C.mode],'Farben im Wechsel:'));else b.append(el('datalist',{id:'pre'},...C.pre.map(c=>new Option(c,c))),...C.gem.map(g=>{const i=el('input',{type:'color',value:gemColor(g),onchange:ev=>{C.rowg[g.name]=ev.target.value;apply()}});i.setAttribute('list','pre');return line('',i,g.name)}));
+b.append(el('p',{},'Von Hand gefärbte Zeilen behalten ihre Farbe (↺ setzt sie zurück).'))};
+let tab='Seitenränder und Spaltenabstand',cur=null;
 function palette(g,r){const set=c=>{g.c=c;g.img='';apply()},cols=[];if(r.nextSibling?.className=='pal')return r.nextSibling.remove();
 for(const l of[18,26,34,42,50,58,66])for(let i=0;i<16;i++)cols.push(`hsl(${i*22.5},70%,${l}%)`);for(let i=0;i<16;i++)cols.push(`hsl(0,0%,${i*4.5}%)`);
 r.after(el('div',{className:'pal'},...cols.map(c=>el('button',{style:'background:'+c,onclick:()=>set(c)})),el('label',{},'Eigene Farbe: ',el('input',{type:'color',onchange:ev=>set(ev.target.value)}))))}
 function settings(){const d=$('dlg'),y=d.scrollTop,body=el('div');d.innerHTML='';
 d.append(el('button',{className:'close',textContent:'✕',title:'Schließen',onclick:()=>d.close()}),el('nav',{},...Object.keys(TABS).map(t=>el('button',{textContent:t,className:t==tab?'on':'',onclick:()=>{tab=t;settings()}}))),el('h3',{},tab),body);TABS[tab](body);d.scrollTop=y}
+document.querySelectorAll('[data-al]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(!cur?.d.isConnected)return alert('Bitte zuerst in ein Textfeld klicken.');snap();(cur.obj.al||={})[cur.key]=b.dataset.al;cur.d.style.setProperty('text-align',b.dataset.al,'important');save()}});
+document.addEventListener('click',closePop);
 $('cfg').onclick=()=>{settings();$('dlg').showModal()};
 $('lbtn').onclick=()=>$('load').showModal();
 let month=null;
@@ -22043,39 +22077,40 @@ $('pdf').onclick=()=>print();
 $('bsave').onclick=()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify({S,C,icons})],{type:'application/json'})),download:'Gottesdienstplan-Sicherung.json'}).click();
 $('word').onclick=async()=>{const list=visible();if(!list.length)return alert('Es gibt noch keine Einträge.');
 const D=docx,hex=c=>{if(!c||c=='transparent')return;const x=document.createElement('canvas').getContext('2d');x.fillStyle=c;return x.fillStyle.slice(1).toUpperCase()};
-const runs=(o,key,val,base={})=>{const out=[],root=el('div');root.innerHTML=o.fmt?.[key]??esc(val);let br=false;
-const walk=(n,st)=>{if(n.nodeType==3){if(n.data){out.push(new D.TextRun({font:'Calibri',size:Math.round(C.size*2),...st,text:n.data,...(br?{break:1}:{})}));br=false}return}
+const run=k=>{const s=C.st[k];return{font:s.f||C.font,size:Math.round(s.s*2),bold:s.b,italics:s.i,color:hex(s.c),...(s.u?{underline:{}}:{}),...(s.bg?{shading:{fill:hex(s.bg)}}:{})}};
+const runs=(o,key,val,k=key)=>{const base=run(k);const out=[],root=el('div');root.innerHTML=o.fmt?.[key]??esc(val);let br=false;
+const walk=(n,st)=>{if(n.nodeType==3){if(n.data){out.push(new D.TextRun({...st,text:n.data,...(br?{break:1}:{})}));br=false}return}
 if(n.tagName=='BR'){br=true;return}if(n.tagName=='DIV'&&out.length)br=true;const s={...st},y=n.style,t=n.tagName;
 if(t=='B'||y.fontWeight=='bold'||+y.fontWeight>500)s.bold=true;else if(y.fontWeight)s.bold=false;
 if(t=='I'||y.fontStyle=='italic')s.italics=true;else if(y.fontStyle=='normal')s.italics=false;
 if(t=='U'||/underline/.test(y.textDecorationLine||y.textDecoration))s.underline={};
 if(y.color)s.color=hex(y.color);if(y.backgroundColor){const h=hex(y.backgroundColor);if(h)s.shading={fill:h};else delete s.shading}
 if(y.fontSize)s.size=Math.round(parseFloat(y.fontSize)*2);n.childNodes.forEach(c=>walk(c,s))};
-root.childNodes.forEach(c=>walk(c,base));return new D.Paragraph({children:out})};
-const par=c=>new D.Paragraph({children:c}),none={style:'none',size:0,color:'FFFFFF'},ln={style:'single',size:8,color:'FFFFFF'},em=C.size*20,mm=v=>Math.round(v*56.7),total=mm(148-C.m.Links-C.m.Rechts)-20,W=[6.6,2.4,2.9,1.9].map(f=>Math.round(f*em));W.push(total-W.reduce((a,b)=>a+b));
+root.childNodes.forEach(c=>walk(c,base));return new D.Paragraph({children:out,alignment:o.al?.[key]||C.st[k].a})};
+const par=(c,k)=>new D.Paragraph({children:c,alignment:k&&C.st[k].a}),bd=l=>l.s=='none'?none:{style:l.s=='solid'?'single':l.s,size:Math.round(l.w*6),color:hex(l.c)},none={style:'none',size:0,color:'FFFFFF'},em=C.size*20,mm=v=>Math.round(v*56.7),total=mm(148-C.m.Links-C.m.Rechts)-20,W=[7.4,2.4,3.2,1.9].map(f=>Math.round(f*em));W.push(total-W.reduce((a,b)=>a+b));
 const cell=(i,fill,ch,extra={})=>new D.TableCell({width:{size:W[i],type:'dxa'},shading:{fill},margins:{top:50,bottom:50,left:mm(C.gap/2),right:mm(C.gap/2)},children:ch,...extra});
 const img=(src,w,h)=>new D.ImageRun({type:'png',data:Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0)),transformation:{width:w,height:h}});
-let last='',n=0;const rows=[new D.TableRow({tableHeader:true,children:[new D.TableCell({columnSpan:5,shading:{fill:'FFC000'},children:[runs(S,'title',S.title,{bold:true,size:26})]})]})];
-for(const e of list){const first=e.iso!=last;if(first){n++;last=e.iso}const fill=n%2?'FFF3D1':'E4E4E4',g=gemOf(e),z=C.size*1.33,pics=symbols(e).map(s=>par([img(s.src,z*s.w/s.h,z)]));
-rows.push(new D.TableRow({cantSplit:true,children:[...(first?[cell(0,fill,[runs(e,'date',e.date,{bold:true,color:'0070C0'}),runs(e,'day',e.day,{size:Math.round(C.size*1.7)})],{rowSpan:list.filter(q=>q.iso==e.iso).length})]:[]),
-cell(1,fill,[par(g?[img(g.img||gemImg(g),z*1.5,z*1.5)]:[])]),cell(2,fill,[runs(e,'time',e.time,{bold:true}),runs(e,'pk',pastors(e))]),cell(3,fill,pics.length?pics:[par([])]),
-cell(4,fill,[runs(e,'place',e.place,{bold:true}),runs(e,'title',e.title,{bold:true}),...(e.extra?[runs(e,'extra',e.extra)]:[])])]}))}
-const doc=new D.Document({sections:[{properties:{page:{size:{width:8391,height:11906},margin:{top:mm(C.m.Oben),bottom:mm(C.m.Unten),left:mm(C.m.Links),right:mm(C.m.Rechts)}}},children:[new D.Table({width:{size:total,type:'dxa'},columnWidths:W,borders:{top:none,bottom:none,left:none,right:none,insideVertical:none,insideHorizontal:ln},rows})]}]});
+const ratio=new Map();for(const g of C.gem){const im=new Image();im.src=gemImg(g);await im.decode();ratio.set(g,im.naturalHeight/im.naturalWidth||1)}
+let last='',n=0,i=0,dayFill;const rows=[new D.TableRow({tableHeader:true,children:[new D.TableCell({columnSpan:5,shading:{fill:'FFC000'},children:[runs(S,'title',S.title,'head')]})]})];
+for(const e of list){const first=e.iso!=last;if(first){n++;last=e.iso}const fill=hex(rowColor(e,n-1,i++)),g=gemOf(e),z=C.size*4/3,pics=symbols(e).map(s=>par([img(s.src,z*1.35*s.w/s.h,z*1.35)],'icons'));if(first)dayFill=fill;
+const top=rows.length==1||pageFirst.has(e)?none:bd(C.ln[first?'day':'in']),B={borders:{top}};
+rows.push(new D.TableRow({cantSplit:true,children:[...(first?[cell(0,dayFill,[runs(e,'date',e.date),runs(e,'day',e.day)],{...B,rowSpan:list.filter(q=>q.iso==e.iso).length})]:[]),
+cell(1,fill,[par(g?[img(gemImg(g),z*2.1,z*2.1*ratio.get(g))]:[],'gem')],B),cell(2,fill,[runs(e,'time',e.time),runs(e,'pk',pastors(e))],B),cell(3,fill,pics.length?pics:[par([])],B),
+cell(4,fill,[runs(e,'place',e.place),runs(e,'title',e.title),...(e.extra?[runs(e,'extra',e.extra)]:[])],B)]}))}
+const doc=new D.Document({sections:[{properties:{page:{size:{width:8391,height:11906},margin:{top:mm(C.m.Oben),bottom:mm(C.m.Unten),left:mm(C.m.Links),right:mm(C.m.Rechts)}}},children:[new D.Table({width:{size:total,type:'dxa'},columnWidths:W,borders:{top:none,bottom:none,left:none,right:none,insideVertical:none,insideHorizontal:none},rows})]}]});
 el('a',{href:URL.createObjectURL(await D.Packer.toBlob(doc)),download:'Gottesdienstplan.docx'}).click()};
-let cloud={},timer,busy=false;try{cloud=JSON.parse(localStorage.getItem('gdplan-cloud'))||{}}catch{}
-const keep=()=>localStorage.setItem('gdplan-cloud',JSON.stringify(cloud)),say=t=>$('sync').textContent=t;
-async function call(body){const r=await fetch(cloud.url,{method:'POST',body:JSON.stringify({key:cloud.key,...body})}),j=await r.json();if(j.error)throw new Error(j.error);return j}
-function take(j){const b=JSON.parse(j.data),d=window.dirty;window.dirty=null;S=b.S;C=b.C;icons=b.icons;fix();sel=null;hist=[];fut=[];save();$('cols').value=C.cols;changed();window.dirty=d;cloud.base=j.stamp;cloud.dirty=false;keep()}
-async function push(force){if(!cloud.url)return;if(busy){timer=setTimeout(push,2000);return}busy=true;say('☁ speichert …');
-try{cloud.dirty=false;const j=await call({action:'save',base:cloud.base,force,data:JSON.stringify({S,C,icons})});
-if(j.conflict){cloud.dirty=true;busy=false;if(confirm('Online liegt ein neuerer Stand (von einem anderen Gerät).\nOK = Online-Stand laden\nAbbrechen = mit diesem Stand überschreiben'))return pull();return push(true)}
-cloud.base=j.stamp;say('☁ gespeichert')}catch(e){cloud.dirty=true;say('⚠ nicht online gespeichert: '+e.message)}keep();busy=false}
-async function pull(first){if(!cloud.url)return;try{say('☁ lädt …');const j=await call({action:'load'});
-if(!j.data)return push(true);
-if(first){if(confirm('Online gibt es schon einen Stand.\nOK = diesen laden\nAbbrechen = mit dem Stand hier überschreiben'))take(j);else return push(true)}
-else if(j.stamp!=cloud.base){if(cloud.dirty&&!confirm('Online und hier wurde geändert.\nOK = Online-Stand laden\nAbbrechen = den Stand hier behalten'))return push(true);take(j)}
-else if(cloud.dirty)return push();say('☁ aktuell')}catch(e){say('⚠ online nicht erreichbar: '+e.message)}}
+// Hier einmal die Web-App-Adresse (…/exec) eintragen:
+const CLOUD_URL='https://script.google.com/macros/s/AKfycbyeL3G24kZUVaX4YbH2FqkziczF64XdL_HBHd3FjPxAveuZ82H8zgwCRvuZxo5-ytZc/exec';
+let timer,busy=false,stamp=load(KEY+'s',null),pending=load(KEY+'p',false);
+const say=t=>$('sync').textContent=t,mark=v=>{pending=v;store(KEY+'p',v)};
+function take(j){const d=window.dirty;window.dirty=null;C=j.settings.C;icons=j.settings.icons;fix();stamp=j.updatedAt;store(KEY+'s',stamp);mark(false);$('cols').value=C.cols;redays();changed();window.dirty=d}
+async function push(force){if(busy){timer=setTimeout(push,2000);return}busy=true;say('☁ speichert …');
+try{mark(false);const j=await(await fetch(CLOUD_URL,{method:'POST',body:JSON.stringify({settings:{C,icons},baseUpdatedAt:stamp,force:force===true})})).json();
+if(j.conflict){busy=false;if(confirm('Online liegen neuere Einstellungen.\nOK = diese laden\nAbbrechen = mit deinen überschreiben')){take({settings:j.settings,updatedAt:j.serverUpdatedAt});return say('☁ aktuell')}return push(true)}
+if(!j.ok)throw new Error(j.error);stamp=j.updatedAt;store(KEY+'s',stamp);say('☁ gespeichert')}catch(e){mark(true);say('⚠ nicht online gespeichert: '+e.message)}busy=false}
+const watch=()=>{window.dirty=()=>{mark(true);clearTimeout(timer);timer=setTimeout(push,2500)}};
+async function pull(){if(!CLOUD_URL)return say('☁ keine Adresse eingetragen');try{say('☁ lädt …');const j=await(await fetch(CLOUD_URL,{cache:'no-store'})).json();if(!j.ok)throw new Error(j.error);watch();
+if(!j.settings?.C)return push(true);if(pending&&j.updatedAt==stamp)return push();take(j);say('☁ aktuell')}catch(e){say('⚠ online nicht erreichbar: '+e.message)}}
 navigator.storage?.persist?.();fix();$('cols').value=C.cols;redays();saveC();drawIcons();draw();
-window.dirty=()=>{if(!cloud.url)return;cloud.dirty=true;keep();say('☁ …');clearTimeout(timer);timer=setTimeout(push,2500)};
 pull();
 </script></body></html>
