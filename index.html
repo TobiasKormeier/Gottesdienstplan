@@ -21908,12 +21908,13 @@ const kids=()=>draws(x=>{const f=(a,y,k)=>{x.beginPath();x.arc(a,y,11*k,0,7);x.f
 let C=load(KEY+'c',null);
 if(!C){C={m:{Oben:8,Unten:8,Links:8,Rechts:8},size:11.5,gem:[['Rittersgrün','Ri',0],['Breitenbrunn','Br',7],['Schwarzenberg-Neuwelt','SN',8,'Neuwelt'],['Schwarzenberg (St. Georgen)','Sc',5,'St.-Georgen'],['Johanngeorgenstadt','Jo',3],['Crandorf','Cr',6],['Bermsgrün','Be',9],['Grünstädtel','Gr',1],['Pöhla','Pö',2],['Raschau','Ra',4],['Markersbach','Ma',10],['Antonsthal','An',11],['Erlabrunn','Er',12]].map(([name,t,c,w])=>({name,t,c:COL[c],words:w||name,img:''}))};
 icons.push({id:1,name:'Abendmahl',words:'Abendmahl, Sakrament',src:chalice(),w:96,h:96},{id:2,name:'Kinder/Familie',words:'Kindergottesdienst, Familien, Kinder',src:kids(),w:96,h:96})}
-const saveC=()=>{store(KEY+'c',C);store(KEY+'i',icons);window.dirty?.()};
+const saveC=()=>{const now=cfg();if(lastCfg&&now!=lastCfg)remember(JSON.stringify([S,...JSON.parse(lastCfg)]));lastCfg=now;store(KEY+'c',C);store(KEY+'i',icons);window.dirty?.()};
 const words=w=>(w||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
 function gemOf(e){if(e.gem!=null)return C.gem.find(g=>g.name==e.gem);let best,len=0;const p=e.place.toLowerCase();for(const g of C.gem)for(const w of words(g.words))if(p.includes(w)&&w.length>len){best=g;len=w.length}return best}
 const gemImg=g=>g.img||badge(g.t,g.c);
 function symbols(e){const t=[e.title,e.extra,e.roles].join(' ').toLowerCase();return [...icons.filter(s=>words(s.words).some(w=>t.includes(w))&&!(e.off||[]).includes(s.id)),...(e.ic||[]).map(id=>icons.find(s=>s.id==id)).filter(Boolean)]}
-const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();fut=[]},save=()=>store(KEY,S);
+let lastCfg;const cfg=()=>JSON.stringify([C,icons]),state=()=>JSON.stringify([S,C,icons]);
+const remember=h=>{hist.push(h);if(hist.length>50)hist.shift();fut=[]},snap=()=>remember(state()),save=()=>store(KEY,S);
 function parseCSV(t){const head=t.split('\n')[0],sep=head.split(';').length>head.split(',').length?';':',';
 let rows=[],r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
 if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
@@ -21981,8 +21982,8 @@ const t=raw.replace(/([\xC2-\xDF][\x80-\xBF]|[\xE0-\xEF][\x80-\xBF]{2}|[\xF0-\xF
 const list=parseCSV(t).map(r=>{const m=(r.Datum||'').match(/(\d\d)\.(\d\d)\.(\d{4})/);if(!m)return null;const iso=`${m[3]}-${m[2]}-${m[1]}`;
 return{iso,date:dateText(iso),day:dayName(iso),time:r.ZeitVon,place:r.Kirche||r.StandortName,title:r.TerminBez||r.TerminArt,extra:r.TerminZusatz||'',roles:(r.Dienste||'').match(/\([^)]*\)/g)?.join(' ')||'',pfr:findPfr(r.Dienste),ic:[],off:[]}}).filter(Boolean).sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
 if(!list.length)return alert('Keine Termine gefunden. Erwartet werden die Spalten Datum, ZeitVon, Kirche und TerminBez.');
-if(S.list.length&&!confirm('Den bisherigen Plan samt Änderungen ersetzen?'))return;snap();S.list=list;list.flatMap(e=>e.pfr).forEach(n=>{if(!known(n))C.pastors.push({name:n,words:n,t:initials(n)})});saveC();$('from').value=$('to').value='';$('load').close();save();draw()}
-async function loadBackup(file){try{const b=JSON.parse(await file.text());if(!b.S?.list||!b.C?.gem||!Array.isArray(b.icons))throw 0;if(confirm('Aktuellen Stand durch die Sicherung ersetzen?')){S=b.S;C=b.C;fix();icons=b.icons;sel=null;hist=[];fut=[];save();changed();$('load').close()}}catch{alert('Das ist keine gültige Sicherungsdatei.')}}
+if(S.list.length&&!confirm('Den bisherigen Plan samt Änderungen ersetzen?'))return;snap();S.list=list;list.flatMap(e=>e.pfr).forEach(n=>{if(!known(n))C.pastors.push({name:n,words:n,t:initials(n)})});lastCfg=null;saveC();$('from').value=$('to').value='';$('load').close();save();draw()}
+async function loadBackup(file){try{const b=JSON.parse(await file.text());if(!b.S?.list||!b.C?.gem||!Array.isArray(b.icons))throw 0;if(confirm('Aktuellen Stand durch die Sicherung ersetzen?')){snap();S=b.S;C=b.C;icons=b.icons;fix();sel=null;lastCfg=null;save();changed();$('load').close()}}catch{alert('Das ist keine gültige Sicherungsdatei.')}}
 for(const[zone,fn]of[['zcsv',loadCSV],['zbak',loadBackup]]){const z=$(zone),i=z.querySelector('input');i.onchange=()=>{if(i.files[0])fn(i.files[0]);i.value=''};
 z.ondragover=ev=>{ev.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=ev=>{ev.preventDefault();z.classList.remove('over');if(ev.dataTransfer.files[0])fn(ev.dataTransfer.files[0])}}
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
@@ -22023,7 +22024,7 @@ const TABS={'Seitenränder und Spaltenabstand':b=>{b.append(...Object.keys(C.m).
 for(const g of C.gem)b.append(line('gg',el('img',{src:gemImg(g)}),inp(g,'name','Name'),inp(g,'t','Kürzel'),inp(g,'words','Erkennungswort'),el('div',{},el('button',{textContent:'🎨',style:'border-left:14px solid '+g.c,onclick:ev=>palette(g,ev.target.closest('.r'))}),upload('Bild',p=>g.img=p.src)),trash(C.gem,g)));
 const free=[...new Set(S.list.filter(e=>!gemOf(e)).map(e=>e.place))];b.append(add('+ Gemeinde hinzufügen',()=>C.gem.push({name:'Neu',t:'Ne',c:COL[9],words:'',img:''})),el('p',{},free.length?'Noch ohne Gemeinde: '+free.join(', '):''))},
 'Schlagwörter der Icons':b=>{b.append(heads('ig','Icon','Name','Schlagwörter (mit Komma)','',''),...icons.map(s=>line('ig',el('img',{src:s.src}),inp(s,'name','Name'),inp(s,'words','Schlagwörter'),upload('Bild ändern',p=>Object.assign(s,p)),trash(icons,s))),upload('+ Neues Icon',p=>icons.push({id:Date.now(),name:'Neues Icon',words:'',...p})))},
-'Bezeichnungen der Sonntage':b=>b.append(el('p',{},'Je Zeile Datum und Name, z. B. „29.11.2026   1. Advent“. Alle Sonntage des Jahres: ',el('a',{href:'https://www.eike-fleer.de/liturgischer-kalender/2027.htm',target:'_blank',textContent:'Link zu einem Liturgischen Kalender des aktuellen Jahres'})),el('textarea',{id:'days',value:C.days||'',oninput:ev=>{C.days=ev.target.value;saveC();redays();draw()}}))};
+'Bezeichnungen der Sonntage':b=>b.append(el('p',{},'Je Zeile Datum und Name, z. B. „29.11.2026   1. Advent“. Alle Sonntage des Jahres: ',el('a',{href:'https://www.eike-fleer.de/liturgischer-kalender/2027.htm',target:'_blank',textContent:'Link zu einem Liturgischen Kalender des aktuellen Jahres'})),el('textarea',{id:'days',value:C.days||'',onchange:ev=>{C.days=ev.target.value;saveC();redays();draw()}}))};
 const ctl=(o,k,type,extra={})=>el('input',{type,...extra,[type=='checkbox'?'checked':'value']:o[k]||(type=='color'?'#ffffff':''),onchange:ev=>{o[k]=type=='checkbox'?ev.target.checked:type=='number'?+ev.target.value:ev.target.value;apply()}});
 const sel_=(o,k,opts)=>{const s=el('select',{onchange:ev=>{o[k]=ev.target.value;apply()}},...Object.entries(opts).map(([v,t])=>new Option(t,v)));s.value=o[k];return s};
 const fontOpts=Object.fromEntries(FONTS.map(f=>[f,f]));
@@ -22040,7 +22041,7 @@ function palette(g,r){const set=c=>{g.c=c;g.img='';apply()},cols=[];if(r.nextSib
 for(const l of[18,26,34,42,50,58,66])for(let i=0;i<16;i++)cols.push(`hsl(${i*22.5},70%,${l}%)`);for(let i=0;i<16;i++)cols.push(`hsl(0,0%,${i*4.5}%)`);
 r.after(el('div',{className:'pal'},...cols.map(c=>el('button',{style:'background:'+c,onclick:()=>set(c)})),el('label',{},'Eigene Farbe: ',el('input',{type:'color',onchange:ev=>set(ev.target.value)}))))}
 function settings(){const d=$('dlg'),y=d.scrollTop,body=el('div');d.innerHTML='';
-d.append(el('button',{className:'close',textContent:'✕',title:'Schließen',onclick:()=>d.close()}),el('nav',{},...Object.keys(TABS).map(t=>el('button',{textContent:t,className:t==tab?'on':'',onclick:()=>{tab=t;settings()}}))),el('h3',{},tab),body);TABS[tab](body);d.scrollTop=y}
+d.append(el('button',{textContent:'↶ Rückgängig',onclick:()=>step(hist,fut)}),el('button',{textContent:'↷ Wiederholen',onclick:()=>step(fut,hist)}),el('button',{className:'close',textContent:'✕',title:'Schließen',onclick:()=>d.close()}),el('nav',{},...Object.keys(TABS).map(t=>el('button',{textContent:t,className:t==tab?'on':'',onclick:()=>{tab=t;settings()}}))),el('h3',{},tab),body);TABS[tab](body);d.scrollTop=y}
 document.querySelectorAll('[data-al]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(!cur?.d.isConnected)return alert('Bitte zuerst in ein Textfeld klicken.');snap();(cur.obj.al||={})[cur.key]=b.dataset.al;cur.d.style.setProperty('text-align',b.dataset.al,'important');save()}});
 document.addEventListener('click',closePop);
 $('cfg').onclick=()=>{settings();$('dlg').showModal()};
@@ -22057,7 +22058,8 @@ $('cal').onclick=e=>e.stopPropagation();$('range').ontoggle=()=>{if($('range').o
 $('cols').onchange=ev=>{C.cols=+ev.target.value;changed()};
 $('add').onclick=()=>{snap();const iso=sel?.iso||visible()[0]?.iso||new Date().toISOString().slice(0,10);const e={iso,date:dateText(iso),day:dayName(iso),time:'10:00',place:'Ort',title:'Gottesdienst',extra:'',ic:[]};
 S.list.splice(sel?S.list.indexOf(sel)+1:0,0,e);sel=e;save();draw();document.querySelector('.sel')?.scrollIntoView({block:'center'})};
-const step=(from,to)=>{let h;while((h=from.pop())&&h==JSON.stringify(S));if(h){to.push(JSON.stringify(S));S=JSON.parse(h);sel=null;save();draw()}};
+const step=(from,to)=>{document.activeElement?.blur();let h;while((h=from.pop())&&h==state());if(!h)return;to.push(state());[S,C,icons]=JSON.parse(h);sel=null;lastCfg=cfg();save();saveC();$('cols').value=C.cols;drawIcons();draw();if($('dlg').open)settings()};
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!(e.ctrlKey||e.metaKey)||!'zy'.includes(k)||e.target.matches('input,textarea,[contenteditable]'))return;e.preventDefault();k=='y'||e.shiftKey?step(fut,hist):step(hist,fut)});
 $('undo').onclick=()=>step(hist,fut);$('redo').onclick=()=>step(fut,hist);
 $('imp').onchange=async ev=>{for(const f of ev.target.files){try{icons.push({id:Date.now()+Math.random(),name:f.name.replace(/\.[^.]+$/,''),words:'',...await readImg(f)})}catch{alert(f.name+' ist nicht lesbar.')}}ev.target.value='';changed()};
 /* Textformatierung */
@@ -22103,7 +22105,7 @@ el('a',{href:URL.createObjectURL(await D.Packer.toBlob(doc)),download:'Gottesdie
 const CLOUD_URL='https://script.google.com/macros/s/AKfycbyeL3G24kZUVaX4YbH2FqkziczF64XdL_HBHd3FjPxAveuZ82H8zgwCRvuZxo5-ytZc/exec';
 let timer,busy=false,stamp=load(KEY+'s',null),pending=load(KEY+'p',false);
 const say=t=>$('sync').textContent=t,mark=v=>{pending=v;store(KEY+'p',v)};
-function take(j){const d=window.dirty;window.dirty=null;C=j.settings.C;icons=j.settings.icons;fix();stamp=j.updatedAt;store(KEY+'s',stamp);mark(false);$('cols').value=C.cols;redays();changed();window.dirty=d}
+function take(j){const d=window.dirty;window.dirty=null;C=j.settings.C;icons=j.settings.icons;fix();stamp=j.updatedAt;store(KEY+'s',stamp);mark(false);$('cols').value=C.cols;lastCfg=null;redays();changed();hist=[];fut=[];window.dirty=d}
 async function push(force){if(busy){timer=setTimeout(push,2000);return}busy=true;say('☁ speichert …');
 try{mark(false);const j=await(await fetch(CLOUD_URL,{method:'POST',body:JSON.stringify({settings:{C,icons},baseUpdatedAt:stamp,force:force===true})})).json();
 if(j.conflict){busy=false;if(confirm('Online liegen neuere Einstellungen.\nOK = diese laden\nAbbrechen = mit deinen überschreiben')){take({settings:j.settings,updatedAt:j.serverUpdatedAt});return say('☁ aktuell')}return push(true)}
