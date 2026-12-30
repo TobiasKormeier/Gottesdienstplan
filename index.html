@@ -17,7 +17,7 @@ dialog{width:760px;max-width:95vw;max-height:88vh;border:0;border-radius:10px}na
 .page{width:148mm;height:210mm;box-sizing:border-box;background:#fff;overflow:hidden;position:relative}
 .head{background:#ffc000;font-weight:bold;font-size:1.3em;text-align:center;padding:1.5mm;margin-bottom:1mm}
 .day{display:grid;grid-template-columns:6.4em 1fr;column-gap:var(--gap);background:#fff3d1;margin-bottom:.5mm}.day.alt{background:#e4e4e4}
-.when{padding:1mm 0 1mm 1.2mm}.d{color:#0070c0;font-weight:bold}.n{font-size:.85em;line-height:1.15}.k{font-size:.85em;line-height:1.15;margin-top:.6mm;overflow-wrap:anywhere}.ic{min-height:1.6em;cursor:pointer}#pages .ic img{object-fit:contain}.pop.menu{width:auto;display:flex;flex-direction:column;gap:6px;font:14px sans-serif}.pop.menu button{width:auto;height:auto;padding:6px 10px;text-align:left}.pop.menu label{display:flex;align-items:center;gap:8px;cursor:pointer}.pop.menu label img{height:22px;width:26px;object-fit:contain}
+.when{padding:1mm 0 1mm 1.2mm}.d{color:#0070c0;font-weight:bold}.n{font-size:.85em;line-height:1.15}.k{font-size:.85em;line-height:1.15;overflow-wrap:anywhere}.kw{position:relative}.kw>.x{right:24px;top:-2px}.kw:hover>.x{display:block}.d{white-space:nowrap}.ic{min-height:1.6em;cursor:pointer}#pages .ic img{object-fit:contain}.pop.menu{width:auto;display:flex;flex-direction:column;gap:6px;font:14px sans-serif}.pop.menu button{width:auto;height:auto;padding:6px 10px;text-align:left}.pop.menu label{display:flex;align-items:center;gap:8px;cursor:pointer}.pop.menu label img{height:22px;width:26px;object-fit:contain}
 .e{display:grid;grid-template-columns:2.2em 2.7em 1.6em 1fr;column-gap:var(--gap);padding:1mm 1mm 1mm 0;position:relative}.e+.e{border-top:1px solid #fff}.e.sel{outline:2px solid #1565c0}
 .t,.o,.ti{font-weight:bold}.pk{font-size:.85em}[contenteditable]{outline:0;min-height:1.1em}[contenteditable]:focus{background:#fff}
 .badge{position:relative;min-height:1.9em}.badge img{width:2.1em}.badge select{position:absolute;inset:0;opacity:0;width:100%}
@@ -21955,7 +21955,7 @@ function fix(){C.gap??=0.7;C.pastors??=[];C.cols??=0;C.font??='Tahoma';
 C.ln??={in:{s:'solid',w:1,c:'#ffffff'},day:{s:'solid',w:2,c:'#ffffff'}};
 if(!C.st){const z=C.size||11.5,f=(o={})=>({a:'left',f:'',s:z,c:'#1c1c1c',b:false,i:false,u:false,bg:'',...o}),sm=Math.round(z*1.7)/2;
 C.st={head:f({a:'center',s:Math.round(z*2.6)/2,b:true}),date:f({c:'#0070c0',b:true}),day:f({s:sm}),gem:{a:'left'},time:f({a:'center',b:true}),pk:f({a:'center',s:sm}),icons:{a:'center'},place:f({b:true}),title:f(),extra:f()}}
-C.st.coll??={...C.st.day};newIcons();
+C.st.coll??={...C.st.day};C.kgap??=1;newIcons();
 C.pre??=['#fff3d1','#e4e4e4','#ffc000','#f4f4f4'];C.mode??='day';C.cyc??={day:['#fff3d1','#e4e4e4'],entry:['#fff3d1','#e4e4e4']};C.rowg??={}}
 const gemColor=g=>g?C.rowg[g.name]??['#fff3d1','#e4e4e4','#f4f4f4'][C.gem.indexOf(g)%3]:'#f4f4f4';
 const rowColor=(e,d,i)=>e.col||(C.mode=='gem'?gemColor(gemOf(e)):C.cyc[C.mode][(C.mode=='day'?d:i)%C.cyc[C.mode].length]||'#ffffff');
@@ -21964,6 +21964,7 @@ function styles(){let css=`.page{font-family:"${C.font}",Tahoma,sans-serif}.day+
 for(const[k,[,q]]of Object.entries(FIELDS)){const s=C.st[k],J={left:'flex-start',center:'center',right:'flex-end'}[s.a];
 css+=k=='icons'?`#pages .ic{align-items:${J}}`:k=='gem'?`#pages .badge{text-align:${s.a}}`:`#pages ${q}{text-align:${s.a};font-family:"${s.f||C.font}",sans-serif;font-size:${s.s}pt;color:${s.c};font-weight:${s.b?'bold':'normal'};font-style:${s.i?'italic':'normal'};text-decoration:${s.u?'underline':'none'}${s.bg?';background:'+s.bg:''}}`}
 css+=`#pages .e{grid-template-columns:${2.2*Math.max(1,...C.gem.map(zoom))}em 3.1em ${1.6*Math.max(1,...icons.map(zoom))}em 1fr!important}`;
+css+=`#pages .k{margin-top:${C.kgap}mm}#pages .day{grid-template-columns:max(${7.4*C.size}pt,calc(${dateWidth()}px + 2mm)) 1fr!important}`;
 $('dyn').textContent=css}
 let pageFirst=new Set(),pop=null;const closePop=()=>{pop?.remove();pop=null};
 const allColors=()=>{const a=[];for(const l of[96,90,82,72,60,48,36])for(let i=0;i<16;i++){const s=.75,m=l/100,q=s*Math.min(m,1-m),f=n=>{const k=(n+i*.75)%12;return Math.round(255*(m-q*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};a.push('#'+f(0)+f(8)+f(4))}for(let i=0;i<16;i++)a.push('#'+Math.round(i*17).toString(16).padStart(2,'0').repeat(3));return a};
@@ -21990,7 +21991,11 @@ async function loadBackup(file){try{const b=JSON.parse(await file.text());if(!b.
 for(const[zone,fn]of[['zcsv',loadCSV],['zbak',loadBackup]]){const z=$(zone),i=z.querySelector('input');i.onchange=()=>{if(i.files[0])fn(i.files[0]);i.value=''};
 z.ondragover=ev=>{ev.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=ev=>{ev.preventDefault();z.classList.remove('over');if(ev.dataTransfer.files[0])fn(ev.dataTransfer.files[0])}}
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
-const collText=iso=>'Kollekte: '+((C.kol||[]).find(k=>k.d==iso&&k.t.trim())?.t.trim()||'eigene Gemeinde');
+const collText=iso=>{const t=(C.kol||[]).find(k=>k.d==iso&&k.t.trim())?.t.trim()||'eigene Gemeinde';return /^keine kollekte\.?$/i.test(t)?'':'Kollekte: '+t};
+function noColl(iso){snap();const l=C.kol||=[],k=l.find(k=>k.d==iso&&k.t.trim())||l.find(k=>k.d==iso);if(k)k.t='keine Kollekte';else{l.push({d:iso,t:'keine Kollekte'});l.sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'))}lastCfg=null;apply()}
+const collDiv=iso=>collText(iso)?el('div',{className:'kw'},el('div',{className:'k',textContent:collText(iso)}),el('button',{className:'x',textContent:'✕',title:'Keine Kollekte an diesem Tag',onclick:ev=>{ev.stopPropagation();noColl(iso)}})):'';
+const dateWidth=()=>{const s=C.st.date,c=document.createElement('canvas').getContext('2d');c.font=`${s.i?'italic ':''}${s.b?'bold ':''}${s.s}pt "${s.f||C.font}",Tahoma,sans-serif`;return Math.ceil(Math.max(0,...S.list.map(e=>c.measureText(e.date).width)))};
+
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/';
 async function parseKollekten(file){const lib=await import(PDFJS+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';
 const doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise,lines=[];
@@ -22024,7 +22029,7 @@ function newPage(){const p=el('div',{className:'page'}),m=C.m;p.style.padding=`$
 function draw(){$('rbtn').classList.toggle('on',!!$('from').value);const y=scrollY,P=$('pages');P.innerHTML='';P.style.width=C.cols?`calc(${C.cols} * (148mm + 14px))`:'auto';const list=visible();closePop();styles();pageFirst=new Set();
 if(!list.length)P.innerHTML='<p class="empty">Klicke oben auf „Laden“.</p>';
 else{let p=newPage(),block,entries,last='',n=0,i=0,count=0,dayCol;
-const start=e=>{block=el('div',{className:'day'});block.style.background=dayCol;const when=el('div',{className:'when'},field('d',e,'date'),field('n',e,'day'),el('div',{className:'k',textContent:collText(e.iso)}),el('button',{className:'x clr',textContent:'🎨',title:'Farbe der Datumszelle',onclick:ev=>{ev.stopPropagation();colorPop({get col(){return S.dayCol?.[e.iso]},set col(v){(S.dayCol||={})[e.iso]=v}},ev.currentTarget)}}));entries=el('div');block.append(when,entries);p.append(block)};
+const start=e=>{block=el('div',{className:'day'});block.style.background=dayCol;const when=el('div',{className:'when'},field('d',e,'date'),field('n',e,'day'),collDiv(e.iso),el('button',{className:'x clr',textContent:'🎨',title:'Farbe der Datumszelle',onclick:ev=>{ev.stopPropagation();colorPop({get col(){return S.dayCol?.[e.iso]},set col(v){(S.dayCol||={})[e.iso]=v}},ev.currentTarget)}}));entries=el('div');block.append(when,entries);p.append(block)};
 for(const e of list){const first=e.iso!=last;const auto=rowColor({...e,col:''},first?n:n-1,i),col=rowColor(e,first?n:n-1,i++);if(first){n++;last=e.iso;dayCol=S.dayCol?.[e.iso]||auto;start(e)}const r=row(e);r.style.background=col;entries.append(r);
 if(block.offsetTop+block.offsetHeight>p.clientHeight-C.m.Unten*96/25.4&&count){r.remove();if(!entries.children.length)block.remove();p=newPage();count=0;pageFirst.add(e);start(e);entries.append(r)}count++}}
 scrollTo(0,y)}
@@ -22046,7 +22051,7 @@ const free=[...new Set(S.list.filter(e=>!gemOf(e)).map(e=>e.place))];b.append(ad
 'Tagesbezeichnungen':b=>b.append(el('p',{},'Je Zeile Datum und Name, z. B. „29.11.2026   1. Advent“. Alle Sonntage des Jahres: ',el('a',{href:'https://www.eike-fleer.de/liturgischer-kalender/2027.htm',target:'_blank',textContent:'Link zu einem Liturgischen Kalender des aktuellen Jahres'})),el('textarea',{id:'days',value:C.days||'',onchange:ev=>{C.days=ev.target.value;saveC();redays();draw()}}))};
 TABS['Kollekte']=b=>{const input=el('input',{type:'file',accept:'.pdf,application/pdf',hidden:true,onchange:()=>{if(input.files[0])loadKollekten(input.files[0])}}),z=el('div',{className:'zone'},el('p',{},'Kollektenplan (PDF) hierher ziehen oder'),el('label',{className:'btn'},'Datei wählen',input));
 z.ondragover=ev=>{ev.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=ev=>{ev.preventDefault();z.classList.remove('over');if(ev.dataTransfer.files[0])loadKollekten(ev.dataTransfer.files[0])};
-const list=C.kol||=[];b.append(z,heads('kg','Datum','Zweck der Kollekte',''),...list.map(k=>line('kg',el('input',{type:'date',value:k.d,onchange:ev=>{k.d=ev.target.value;list.sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));apply()}}),inp(k,'t','eigene Gemeinde'),el('button',{className:'trash',textContent:'🗑',title:'Löschen',onclick:()=>{if(!confirm('Diesen Tag wirklich löschen?'))return;list.splice(list.indexOf(k),1);apply()}}))),add('+ Tag hinzufügen',()=>list.push({d:'',t:''})))};
+const list=C.kol||=[];b.append(z,el('label',{className:'r'},'Abstand über „Kollekte:“ (mm)',el('input',{type:'number',min:0,max:10,step:0.5,value:C.kgap,style:'width:70px',onchange:ev=>{C.kgap=Math.min(10,Math.max(0,+ev.target.value||0));apply()}})),el('p',{},'„keine Kollekte“ als Zweck blendet die Angabe an diesem Tag aus.'),heads('kg','Datum','Zweck der Kollekte',''),...list.map(k=>line('kg',el('input',{type:'date',value:k.d,onchange:ev=>{k.d=ev.target.value;list.sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));apply()}}),inp(k,'t','eigene Gemeinde'),el('button',{className:'trash',textContent:'🗑',title:'Löschen',onclick:()=>{if(!confirm('Diesen Tag wirklich löschen?'))return;list.splice(list.indexOf(k),1);apply()}}))),add('+ Tag hinzufügen',()=>list.push({d:'',t:''})))};
 const ctl=(o,k,type,extra={})=>el('input',{type,...extra,[type=='checkbox'?'checked':'value']:o[k]||(type=='color'?'#ffffff':''),onchange:ev=>{o[k]=type=='checkbox'?ev.target.checked:type=='number'?+ev.target.value:ev.target.value;apply()}});
 const sel_=(o,k,opts)=>{const s=el('select',{onchange:ev=>{o[k]=ev.target.value;apply()}},...Object.entries(opts).map(([v,t])=>new Option(t,v)));s.value=o[k];return s};
 const fontOpts=Object.fromEntries(FONTS.map(f=>[f,f]));
@@ -22125,13 +22130,14 @@ if(y.color)s.color=hex(y.color);if(y.backgroundColor){const h=hex(y.backgroundCo
 if(y.fontSize)s.size=Math.round(parseFloat(y.fontSize)*2);n.childNodes.forEach(c=>walk(c,s))};
 root.childNodes.forEach(c=>walk(c,base));return new D.Paragraph({children:out,alignment:o.al?.[key]||C.st[k].a})};
 const par=(c,k)=>new D.Paragraph({children:c,alignment:k&&C.st[k].a}),bd=l=>l.s=='none'?none:{style:l.s=='solid'?'single':l.s,size:Math.round(l.w*6),color:hex(l.c)},none={style:'none',size:0,color:'FFFFFF'},em=C.size*20,mm=v=>Math.round(v*56.7),total=mm(148-C.m.Links-C.m.Rechts)-20,W=[7.4,2.4*Math.max(1,...C.gem.map(zoom)),3.2,1.9*Math.max(1,...icons.map(zoom))].map(f=>Math.round(f*em));W.push(total-W.reduce((a,b)=>a+b));
+W[4]+=W[0];W[0]=Math.max(W[0],dateWidth()*15+mm(C.gap)+60);W[4]-=W[0];
 const cell=(i,fill,ch,extra={})=>new D.TableCell({width:{size:W[i],type:'dxa'},shading:{fill},margins:{top:50,bottom:50,left:mm(C.gap/2),right:mm(C.gap/2)},children:ch,...extra});
 const img=(src,w,h)=>new D.ImageRun({type:'png',data:Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0)),transformation:{width:w,height:h}});
 const ratio=new Map();for(const g of C.gem){const im=new Image();im.src=gemImg(g);await im.decode();ratio.set(g,im.naturalHeight/im.naturalWidth||1)}
 let last='',n=0,i=0,dayFill;const rows=[new D.TableRow({tableHeader:true,children:[new D.TableCell({columnSpan:5,shading:{fill:'FFC000'},children:[runs(S,'title',S.title,'head')]})]})];
 for(const e of list){const first=e.iso!=last;if(first){n++;last=e.iso}const auto=rowColor({...e,col:''},n-1,i),fill=hex(rowColor(e,n-1,i++)),g=gemOf(e),z=C.size*4/3,pics=symbols(e).filter(zoom).map(s=>par([img(s.src,zoom(s)*Math.min(z*1.35*s.w/s.h,z*1.8),zoom(s)*Math.min(z*1.35,z*1.8*s.h/s.w))],'icons'));if(first)dayFill=hex(S.dayCol?.[e.iso]||auto);
 const top=rows.length==1||pageFirst.has(e)?none:bd(C.ln[first?'day':'in']),B={borders:{top}};
-rows.push(new D.TableRow({cantSplit:true,children:[...(first?[cell(0,dayFill,[runs(e,'date',e.date),runs(e,'day',e.day),runs({},'coll',collText(e.iso))],{...B,rowSpan:list.filter(q=>q.iso==e.iso).length})]:[]),
+rows.push(new D.TableRow({cantSplit:true,children:[...(first?[cell(0,dayFill,[runs(e,'date',e.date),runs(e,'day',e.day),...(collText(e.iso)?[...(C.kgap>0?[new D.Paragraph({children:[],spacing:{line:mm(C.kgap),lineRule:'exact'}})]:[]),runs({},'coll',collText(e.iso))]:[])],{...B,rowSpan:list.filter(q=>q.iso==e.iso).length})]:[]),
 cell(1,fill,[par(g&&zoom(g)?[img(gemImg(g),z*2.1*zoom(g),z*2.1*zoom(g)*ratio.get(g))]:[],'gem')],B),cell(2,fill,[runs(e,'time',e.time),runs(e,'pk',pastors(e))],B),cell(3,fill,pics.length?pics:[par([])],B),
 cell(4,fill,[runs(e,'place',e.place),runs(e,'title',e.title),...(e.extra?[runs(e,'extra',e.extra)]:[])],B)]}))}
 const doc=new D.Document({sections:[{properties:{page:{size:{width:8391,height:11906},margin:{top:mm(C.m.Oben),bottom:mm(C.m.Unten),left:mm(C.m.Links),right:mm(C.m.Rechts)}}},children:[new D.Table({width:{size:total,type:'dxa'},columnWidths:W,borders:{top:none,bottom:none,left:none,right:none,insideVertical:none,insideHorizontal:none},rows})]}]});
